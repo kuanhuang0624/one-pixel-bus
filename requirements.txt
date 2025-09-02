@@ -1,0 +1,9 @@
+torch>=2.1
+torchvision>=0.16
+numpy>=1.21
+pandas>=1.3
+scipy>=1.8
+scikit-learn>=1.1
+pillow>=9.0
+tqdm>=4.64
+torchattacks>=3.5
