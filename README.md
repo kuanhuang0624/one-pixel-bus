@@ -28,9 +28,10 @@ The proceedings will be made available online later.
 
 ---
 
+
 ## 🚀 Getting Started
 
-### 1. Requirements
+### 1) Requirements
 Install dependencies using:
 ```bash
 pip install -r requirements.txt
@@ -49,62 +50,81 @@ tqdm>=4.64
 torchattacks>=3.5
 ```
 
-👉 **CUDA note:**  
-If you have NVIDIA GPUs, install PyTorch with the matching CUDA wheels from [pytorch.org](https://pytorch.org/get-started/locally/).  
-Example (CUDA 11.8):  
+> **CUDA note:** If you have NVIDIA GPUs, install PyTorch with the matching CUDA wheels from https://pytorch.org/get-started/locally/.  
+> Example (CUDA 11.8):  
+> ```bash
+> pip install torch==2.1.2+cu118 torchvision==0.16.2+cu118 --index-url https://download.pytorch.org/whl/cu118
+> ```
+
+---
+
+### 2) Dataset
+
+This project uses the **Breast Ultrasound Images (BUSI) dataset**, originally presented in:
+
+- W. Al‑Dhabyani, M. Gomaa, H. Khaled, and A. Fahmy, *Dataset of Breast Ultrasound Images*, **Data in Brief**, 28 (2020) 104863.  
+
+**Folder layout expected by the scripts**  
+- Images directory (default hardcoded): `../Breast Ultrasound Datasets/BUSI/images_with_normal/`  
+- CSV files in repo root: `train.csv`, `test.csv` with columns:  
+  - `filename` (e.g., `benign (1).png`)  
+  - `label` in {`normal`, `benign`, `malignant`}  
+
+If your paths are different, edit the constants/paths near the top of the scripts accordingly.
+
+---
+
+## 🧪 Usage (no CLI arguments)
+
+> The current scripts **do not accept command‑line arguments**. They read **hardcoded paths** (CSV, dataset root, model path) defined near the top of each file. Open the file and change those constants if needed.
+
+### 3) Training
+Trains a ResNet‑50 classifier on BUSI and saves weights to `resnet50_busi.pth`:
 ```bash
-pip install torch==2.1.2+cu118 torchvision==0.16.2+cu118 --index-url https://download.pytorch.org/whl/cu118
+python busi_classification.py
+```
+
+**Defaults inside the script (edit in file if needed):**
+- CSVs: `train.csv`, `test.csv` (repo root)  
+- Image root: `../Breast Ultrasound Datasets/BUSI/images_with_normal/`  
+- Optimizer: Adam(lr=1e-4)  
+- Input size: 224×224, ImageNet normalization
+
+---
+
+### 4) Adversarial One‑Pixel Attack
+Generates one‑pixel adversarial examples and computes uncertainty metrics:
+
+```bash
+python uncertainty_onepixel.py
+```
+
+**Defaults inside the script (edit in file if needed):**
+- `MODEL_PATH = "resnet50_busi.pth"`  
+- Uses `test.csv` and the BUSI image root in the script  
+- Produces per‑image uncertainty values (EKL, MI, PV, MP)
+
+**Black‑pixel variant:**
+```bash
+python uncertainty_onepixel_black.py
 ```
 
 ---
 
-### 2. Dataset
+### 5) Uncertainty Analysis
+Summarizes uncertainty CSV produced by attack/evaluation:
 
-This project uses the **Breast Ultrasound Images (BUSI) dataset**, originally presented in the paper:
-
-- W. Al-Dhabyani et al., *"Dataset of Breast Ultrasound Images"*, *Data in Brief*, vol. 28, 2020, 104863.  
-  The dataset includes 780 PNG ultrasound images (average size: 500×500 pixels) of breasts from women aged between 25 and 75, annotated into three categories: **normal**, **benign**, and **malignant**. Ground truth mask images are also provided.:contentReference[oaicite:1]{index=1}
-
-A convenient version of the dataset is available on Kaggle for easy access.:contentReference[oaicite:2]{index=2}
-
-
----
-
-### 3. Training
-To train a baseline ResNet-50 classification model:
 ```bash
-python busi_classification.py --train_csv train.csv --test_csv test.csv --epochs 50
+python uncertainty_analysis.py
 ```
 
----
-
-### 4. Adversarial One-Pixel Attack
-Run one-pixel adversarial attack:
-```bash
-python uncertainty_onepixel.py --model resnet50_busi.pth --test_csv test.csv
-```
-
-Run one-pixel **black variant**:
-```bash
-python uncertainty_onepixel_black.py --model resnet50_busi.pth --test_csv test.csv
-```
-
----
-
-### 5. Uncertainty Analysis
-Evaluate robustness and uncertainty under adversarial and non-adversarial conditions:
-```bash
-python uncertainty_analysis.py --results_dir ./results/
-```
+**Defaults inside the script (edit in file if needed):**
+- Input file name: `onepixelblack_uncertainty_results_test_notfooled.csv`
 
 ---
 
 ## 📊 Results (from the paper)
-- **Adversarial Vulnerability**: A single pixel change can drastically alter diagnosis.  
-- **Uncertainty Estimation**: Helps flag unreliable predictions under adversarial perturbations.  
-- **Robustness Gap**: Baseline ResNet-50 demonstrates susceptibility to both adversarial and natural perturbations.  
-
-(Detailed results and figures will be included once the paper is online.)
+- (Detailed results and figures will be included once the paper is online.)
 
 ---
 
